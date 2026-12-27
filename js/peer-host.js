@@ -6,22 +6,30 @@ const debug = document.getElementById('debug');
 const peer = new Peer();
 
 peer.on('open', id => {
-  const localBase = window.location.origin + window.location.pathname.replace(/index\.html$/, '');
-  const prodBase = 'https://quasarbright.github.io/head-tracking-window/';
-  const base = window.location.hostname === 'localhost' ? prodBase : localBase;
-  const phoneUrl = `${base}camera.html?peer=${id}`;
-  new QRCode(document.getElementById('qr'), { text: phoneUrl, width: 200, height: 200 });
+  // The phone needs HTTPS, and loopback addresses would point to the phone itself.
+  const { protocol, hostname, origin, pathname } = window.location;
+  const loopback = /(^|\.)localhost\.?$/.test(hostname) ||
+    /^127(?:\.\d+){3}$/.test(hostname) || hostname === '[::1]';
+  const base = protocol === 'https:' && !loopback
+    ? origin + pathname
+    : 'https://quasarbright.github.io/head-tracking-window/';
+  const phoneUrl = new URL('camera.html', base);
+  phoneUrl.searchParams.set('peer', id);
+  new QRCode(document.getElementById('qr'), { text: phoneUrl.href, width: 200, height: 200 });
   connStatus.textContent = `Peer ID: ${id}`;
 
-  const localUrl = `${localBase}camera.html?peer=${id}`;
   const copyBtn = document.getElementById('copy-btn');
   copyBtn.style.display = 'block';
-  copyBtn.onclick = () => {
-    navigator.clipboard.writeText(localUrl).then(() => {
+  copyBtn.onclick = async () => {
+    try {
+      await navigator.clipboard.writeText(phoneUrl.href);
       copyBtn.textContent = 'Copied!';
       copyBtn.classList.add('copied');
       setTimeout(() => { copyBtn.textContent = 'Copy link'; copyBtn.classList.remove('copied'); }, 2000);
-    });
+    } catch {
+      // HTTP on a LAN and browsers with clipboard restrictions need manual copying.
+      window.prompt('Copy this link and open it on your phone', phoneUrl.href);
+    }
   };
 });
 

@@ -35,10 +35,14 @@ Then open `http://localhost:PORT` on your PC.
 
 ### Connecting
 
-1. The PC page shows a QR code — scan it with your phone.
+1. Scan the QR code with your phone or use **Copy link** to open the same URL on your phone.
 2. The phone page opens and requests camera permission.
 3. Point the phone camera at the screen. Once the ArUco markers are detected, tracking begins automatically.
 4. The QR code disappears and head tracking goes live.
+
+When the PC page runs over HTTP or on a loopback address, both links use the project's HTTPS camera page on GitHub Pages. This lets the phone request camera access. If you host the project over HTTPS on a non-loopback address, both links use your own deployment.
+
+To test local camera code in a second tab on the same PC, open `http://localhost:PORT/camera.html?peer=PEER_ID` using the peer ID shown below the QR code.
 
 ## Tech Stack
 
